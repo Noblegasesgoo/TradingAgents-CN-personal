@@ -313,8 +313,8 @@ const invalidCodes = ref<string[]>([])
 
 // 模型设置
 const modelSettings = ref({
-  quickAnalysisModel: 'qwen3.5-plus',
-  deepAnalysisModel: 'qwen3-max-2026-01-23'
+  quickAnalysisModel: 'qwen-turbo',
+  deepAnalysisModel: 'qwen-max'
 })
 
 // 可用的模型列表（从配置中获取）
@@ -389,8 +389,8 @@ const initializeModelSettings = async () => {
   } catch (error) {
     console.error('加载默认模型配置失败:', error)
     // 使用硬编码的默认值
-    modelSettings.value.quickAnalysisModel = 'qwen3.5-plus'
-    modelSettings.value.deepAnalysisModel = 'qwen3-max-2026-01-23'
+    modelSettings.value.quickAnalysisModel = 'qwen-turbo'
+    modelSettings.value.deepAnalysisModel = 'qwen-max'
   }
 }
 

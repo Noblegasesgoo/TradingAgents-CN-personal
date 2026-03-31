@@ -9,6 +9,14 @@ from typing import Any, Dict, List, Optional, Union, Sequence
 from langchain_openai import ChatOpenAI
 from langchain_core.tools import BaseTool
 from pydantic import Field, SecretStr
+from app.core.dashscope_modes import (
+    DASHSCOPE_ENDPOINT_MODE_COMPATIBLE,
+    get_dashscope_base_url_for_mode,
+    get_dashscope_default_deep_model,
+    get_dashscope_default_model,
+    get_dashscope_mode_from_base_url,
+    normalize_dashscope_base_url,
+)
 from ..config.config_manager import token_tracker
 
 # 导入日志模块
@@ -16,20 +24,19 @@ from tradingagents.utils.logging_manager import get_logger
 logger = get_logger('agents')
 
 
-DASHSCOPE_COMPATIBLE_BASE_URL = "https://dashscope.aliyuncs.com/compatible-mode/v1"
-DASHSCOPE_CODING_BASE_URL = "https://coding.dashscope.aliyuncs.com/v1"
-DASHSCOPE_DEFAULT_MODEL = "qwen3.5-plus"
-DASHSCOPE_DEFAULT_DEEP_MODEL = "qwen3-max-2026-01-23"
+DASHSCOPE_COMPATIBLE_BASE_URL = get_dashscope_base_url_for_mode(DASHSCOPE_ENDPOINT_MODE_COMPATIBLE)
+DASHSCOPE_DEFAULT_MODEL = get_dashscope_default_model(DASHSCOPE_ENDPOINT_MODE_COMPATIBLE)
+DASHSCOPE_DEFAULT_DEEP_MODEL = get_dashscope_default_deep_model(DASHSCOPE_ENDPOINT_MODE_COMPATIBLE)
 
 
 def _is_coding_plan_base_url(base_url: Optional[str]) -> bool:
     """判断是否为 DashScope Coding Plan 专用端点。"""
-    return bool(base_url and "coding.dashscope.aliyuncs.com" in base_url)
+    return get_dashscope_mode_from_base_url(base_url) != DASHSCOPE_ENDPOINT_MODE_COMPATIBLE
 
 
 def _get_default_dashscope_base_url() -> str:
     """获取 DashScope 默认地址，优先读取环境变量。"""
-    return os.getenv("DASHSCOPE_BASE_URL", DASHSCOPE_COMPATIBLE_BASE_URL)
+    return normalize_dashscope_base_url(os.getenv("DASHSCOPE_BASE_URL", DASHSCOPE_COMPATIBLE_BASE_URL))
 
 
 def _get_default_dashscope_model(base_url: Optional[str] = None) -> str:
@@ -38,10 +45,7 @@ def _get_default_dashscope_model(base_url: Optional[str] = None) -> str:
     if env_model:
         return env_model
 
-    if _is_coding_plan_base_url(base_url):
-        return DASHSCOPE_DEFAULT_MODEL
-
-    return "qwen-turbo"
+    return get_dashscope_default_model(get_dashscope_mode_from_base_url(base_url or _get_default_dashscope_base_url()))
 
 
 class ChatDashScopeOpenAI(ChatOpenAI):

@@ -81,7 +81,7 @@ async def init_providers():
             "description": "阿里云百炼大模型服务平台，提供通义千问等模型",
             "website": "https://bailian.console.aliyun.com",
             "api_doc_url": "https://help.aliyun.com/zh/dashscope/",
-            "default_base_url": os.getenv("DASHSCOPE_BASE_URL", "https://coding.dashscope.aliyuncs.com/v1"),
+            "default_base_url": os.getenv("DASHSCOPE_BASE_URL", "https://dashscope.aliyuncs.com/compatible-mode/v1"),
             "is_active": True,
             "supported_features": ["chat", "completion", "embedding", "function_calling", "streaming"]
         },
